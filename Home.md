@@ -2,6 +2,8 @@ Welcome to the ScrumMaster wiki!
 
 ## Example
 
+Here you can see an implementation example using the `NotifierCommand` with multiple channels (Slack and Email).
+
 ```php 
 declare(strict_types=1);
 
