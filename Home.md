@@ -18,35 +18,40 @@ use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\Mailer\Bridge\Google\Transport\GmailSmtpTransport;
 use Symfony\Component\Mailer\Mailer;
 
-$command = new NotifierCommand(
-    new JiraHttpClient(HttpClient::create([
-        'auth_basic' => ['JIRA_API_LABEL', 'JIRA_API_PASSWORD'],
-    ])),
-    $channels = [
-        new Slack\Channel(
-            new Slack\HttpClient(HttpClient::create([
-                'auth_bearer' => 'SLACK_BOT_USER_OAUTH_ACCESS_TOKEN',
-            ])),
-            Slack\JiraMapping::jiraNameWithSlackId([
-                'fallback' => 'slack.group.id',
-                'jira.person.id' => 'slack.member.id',
-            ]),
-            Slack\MessageGenerator::withTimeToDiff(new DateTimeImmutable())
-        ),
-        new Email\Channel(
-            new Mailer(new GmailSmtpTransport('USERNAME@MAILER.COM', 'MAILER_PASSWORD')),
-            Email\MessageGenerator::withTimeToDiff(new DateTimeImmutable()),
-            Email\ByPassEmail::sendAllTo('USERNAME@MAILER.COM')
-        ),
-    ]
-);
+$jiraHttpClient = new JiraHttpClient(HttpClient::create([
+    'auth_basic' => ['JIRA_API_LABEL', 'JIRA_API_PASSWORD'],
+]));
+
+$channels = [
+    new Slack\Channel(
+        new Slack\HttpClient(HttpClient::create([
+            'auth_bearer' => 'SLACK_BOT_USER_OAUTH_ACCESS_TOKEN',
+        ])),
+        Slack\JiraMapping::jiraNameWithSlackId([
+            'fallback' => 'slack.group.id',
+            'jira.person.id' => 'slack.member.id',
+        ]),
+        Slack\MessageGenerator::withTimeToDiff(new DateTimeImmutable())
+    ),
+    new Email\Channel(
+        new Mailer(new GmailSmtpTransport('USERNAME@MAILER.COM', 'MAILER_PASSWORD')),
+        Email\MessageGenerator::withTimeToDiff(new DateTimeImmutable()),
+        Email\ByPassEmail::sendAllTo('USERNAME@MAILER.COM')
+    ),
+];
+
+$command = new NotifierCommand($jiraHttpClient, $channels);
 
 $result = $command->execute(NotifierInput::fromArray([
     'COMPANY_NAME' => '~',
     'JIRA_PROJECT_NAME' => '~',
     'JIRA_API_LABEL' => 'auth-basic_API-LABEL',
     'JIRA_API_PASSWORD' => 'auth-basic_API-PASSWORD',
-    'DAYS_FOR_STATUS' => ["To Do" => 6, "In Progress" => 4, "In Review" => 1, "IN QA" => 2, "Verified" => 1],
+    'DAYS_FOR_STATUS' => [
+        "To Do" => 6,
+        "In Progress" => 4,
+        "Verified" => 1,
+    ],
     'JIRA_USERS_TO_IGNORE' => ['any.jira.user.key', 'another.jira.user.key'],
 ]));
 
