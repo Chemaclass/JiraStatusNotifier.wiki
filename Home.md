@@ -42,20 +42,18 @@ $channels = [
     ),
 ];
 
-$command = new NotifierCommand($jiraHttpClient, $channels);
+$notifier = new NotifierCommand($jiraHttpClient, $channels);
 
-$result = $command->execute(NotifierInput::fromArray([
-    'COMPANY_NAME' => '~',
-    'JIRA_PROJECT_NAME' => '~',
-    'JIRA_API_LABEL' => 'auth-basic_API-LABEL',
-    'JIRA_API_PASSWORD' => 'auth-basic_API-PASSWORD',
-    'DAYS_FOR_STATUS' => [
+$result = $notifier->execute(NotifierInput::new(
+    $companyName = '~',
+    $jiraProjectName = '~',
+    $daysForStatus = [
         "To Do" => 6,
         "In Progress" => 4,
         "Verified" => 1,
     ],
-    'JIRA_USERS_TO_IGNORE' => ['any.jira.user.key', 'another.jira.user.key'],
-]));
+    $jiraUsersToIgnore = ['any.jira.user.key', 'another.jira.user.key'],
+));
 
 $output = new NotifierOutput(new EchoOutput());
 $output->write($result);
