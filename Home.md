@@ -36,9 +36,9 @@ $channels = [
         Slack\MessageGenerator::withTimeToDiff(new DateTimeImmutable())
     ),
     new Email\Channel(
-        new Mailer(new GmailSmtpTransport('USERNAME@MAILER.COM', 'MAILER_PASSWORD')),
+        new Mailer(new GmailSmtpTransport('USER@MAIL.COM', 'pA$SWoRd')),
         Email\MessageGenerator::withTimeToDiff(new DateTimeImmutable()),
-        Email\ByPassEmail::sendAllTo('USERNAME@MAILER.COM')
+        Email\ByPassEmail::sendAllTo('USER@MAILER.COM')
     ),
 ];
 
