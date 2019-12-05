@@ -20,39 +20,55 @@ use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\Mailer\Bridge\Google\Transport\GmailSmtpTransport;
 use Symfony\Component\Mailer\Mailer;
 
+$dotEnv = Dotenv\Dotenv::create(__DIR__);
+$dotEnv->load();
+
+$mandatoryKeys = [
+    'COMPANY_NAME',
+    'JIRA_PROJECT_NAME',
+    'JIRA_API_LABEL',
+    'JIRA_API_PASSWORD',
+    'JIRA_USERS_TO_IGNORE',
+    'DAYS_FOR_STATUS',
+    'MAILER_USERNAME',
+    'MAILER_PASSWORD',
+    'SLACK_BOT_USER_OAUTH_ACCESS_TOKEN',
+    'SLACK_MAPPING_IDS',
+];
+
+foreach ($mandatoryKeys as $mandatoryKey) {
+    if (!isset($_ENV[$mandatoryKey])) {
+        echo implode(', ', $mandatoryKeys) . 'keys are mandatory!';
+        exit(1);
+    }
+}
+
 $jiraHttpClient = new JiraHttpClient(HttpClient::create([
-    'auth_basic' => ['JIRA_API_LABEL', 'JIRA_API_PASSWORD'],
+    'auth_basic' => [getenv('JIRA_API_LABEL'), getenv('JIRA_API_PASSWORD')],
 ]));
 
 $channels = [
+    new Email\Channel(
+        new Mailer(new GmailSmtpTransport(getenv('MAILER_USERNAME'), getenv('MAILER_PASSWORD'))),
+        Email\MessageGenerator::withTimeToDiff(new DateTimeImmutable()),
+        Email\ByPassEmail::sendAllTo(getenv('MAILER_USERNAME'))
+    ),
     new Slack\Channel(
         new Slack\HttpClient(HttpClient::create([
-            'auth_bearer' => 'SLACK_BOT_USER_OAUTH_ACCESS_TOKEN',
+            'auth_bearer' => getenv('SLACK_BOT_USER_OAUTH_ACCESS_TOKEN'),
         ])),
-        Slack\JiraMapping::jiraNameWithSlackId([
-            'fallback' => 'slack.group.id',
-            'jira.person.id' => 'slack.member.id',
-        ]),
+        Slack\JiraMapping::jiraNameWithSlackId(json_decode(getenv('SLACK_MAPPING_IDS'), true)),
         Slack\MessageGenerator::withTimeToDiff(new DateTimeImmutable())
-    ),
-    new Email\Channel(
-        new Mailer(new GmailSmtpTransport('USER@MAIL.COM', 'pA$SWoRd')),
-        Email\MessageGenerator::withTimeToDiff(new DateTimeImmutable()),
-        Email\ByPassEmail::sendAllTo('USER@MAILER.COM')
     ),
 ];
 
 $notifier = new NotifierCommand($jiraHttpClient, $channels);
 
 $result = $notifier->execute(NotifierInput::new(
-    $companyName = '~',
-    $jiraProjectName = '~',
-    $daysForStatus = [
-        "To Do" => 6,
-        "In Progress" => 4,
-        "Verified" => 1,
-    ],
-    $jiraUsersToIgnore = ['any.jira.user.key', 'another.jira.user.key'],
+    getenv(NotifierInput::COMPANY_NAME),
+    getenv(NotifierInput::JIRA_PROJECT_NAME),
+    json_decode(getenv(NotifierInput::DAYS_FOR_STATUS), true),
+    json_decode(getenv(NotifierInput::JIRA_USERS_TO_IGNORE), true)
 ));
 
 $output = new NotifierOutput(new EchoOutput());
