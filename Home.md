@@ -58,5 +58,3 @@ $result = $notifier->execute(NotifierInput::new(
 $output = new NotifierOutput(new EchoOutput());
 $output->write($result);
 ```
-
-You can see a functional working example using all channels and dotenv to load the parameters [here](https://github.com/Chemaclass/ScrumMaster/blob/master/examples/using-all-channel/app.php)
