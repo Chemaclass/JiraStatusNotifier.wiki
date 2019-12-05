@@ -4,8 +4,8 @@ Welcome to the ScrumMaster wiki!
 
 Here you can see an implementation example using the `NotifierCommand` with multiple channels (Slack and Email).
 
-```php 
-declare(strict_types=1);
+```php
+<?php declare(strict_types=1);
 
 require dirname(__DIR__) . '/../vendor/autoload.php';
 
