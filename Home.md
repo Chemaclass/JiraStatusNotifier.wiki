@@ -11,10 +11,10 @@ require dirname(__DIR__) . '/../vendor/autoload.php';
 
 use Chemaclass\ScrumMaster\Channel\Email;
 use Chemaclass\ScrumMaster\Channel\Slack;
-use Chemaclass\ScrumMaster\Command\IO\EchoOutput;
-use Chemaclass\ScrumMaster\Command\NotifierCommand;
-use Chemaclass\ScrumMaster\Command\NotifierInput;
-use Chemaclass\ScrumMaster\Command\NotifierOutput;
+use Chemaclass\ScrumMaster\Command\Notifier;
+use Chemaclass\ScrumMaster\IO\EchoOutput;
+use Chemaclass\ScrumMaster\IO\NotifierInput;
+use Chemaclass\ScrumMaster\IO\NotifierOutput;
 use Chemaclass\ScrumMaster\Jira\JiraHttpClient;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\Mailer\Bridge\Google\Transport\GmailSmtpTransport;
@@ -42,9 +42,9 @@ $channels = [
     ),
 ];
 
-$notifier = new NotifierCommand($jiraHttpClient, $channels);
+$notifier = new Notifier($jiraHttpClient, $channels);
 
-$result = $notifier->execute(NotifierInput::new(
+$result = $notifier->notify(NotifierInput::new(
     $companyName = '~',
     $jiraProjectName = '~',
     $daysForStatus = [
