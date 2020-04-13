@@ -1,5 +1,3 @@
-# JiraTicketsFactory
-
 ## What's this for?
 
 By default, when you create a `new JiraHttpClient` defining only the `HttpClient` like:
