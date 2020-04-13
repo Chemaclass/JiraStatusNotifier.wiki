@@ -57,14 +57,20 @@ And that's will be the `key`('StoryPoints') that will be used in order to store 
 {% endfor %}
 ```
 
-Much better, isn't it? 
-
 ## Real working example
 
 See some real examples in the `Email Channel Example`:
 
-* [Console/Command](https://github.com/Chemaclass/JiraStatusNotifier/blob/master/examples/using-email-channel/console). 
-Notice how the output uses the `output/channel-result.twig` template path. 
-And it has `new JiraTicketsFactory(['customfield_10005' => 'StoryPoints'])` defined.
+* [Console/Command](https://github.com/Chemaclass/JiraStatusNotifier/blob/master/examples/using-email-channel/console). Notice how the output uses the `output/channel-result.twig` template path. And it has the alias defined:
 
-* [Template](https://github.com/Chemaclass/JiraStatusNotifier/blob/master/examples/templates/email-template.twig). Notice how the template uses `<b>Story Points</b>: {{ ticket.customFields['StoryPoints'] }}`
+```php
+new JiraTicketsFactory(['customfield_10005' => 'StoryPoints'])
+```
+
+* [Template](https://github.com/Chemaclass/JiraStatusNotifier/blob/master/examples/templates/email-template.twig). Notice how the template uses:
+```twig
+{% for ticket in tickets %}
+  <!-- ... -->
+  <b>Story Points</b>: {{ ticket.customFields['StoryPoints'] }}
+{% endfor %}
+```
