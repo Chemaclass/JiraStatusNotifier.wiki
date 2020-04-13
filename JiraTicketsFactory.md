@@ -49,7 +49,7 @@ new JiraHttpClient(
 );
 ```
 
-And that's will be the `key`('StoryPoints') that will be used in order to store the value coming from 'customfield_10005'. Now you will be able to use this instead:
+And that's will be the `key`('StoryPoints') that will be used in order to store the value coming from 'customfield_10005'. Now you should be using that one instead. For example:
 
 ```twig
 {% for ticket in tickets %}
@@ -58,3 +58,13 @@ And that's will be the `key`('StoryPoints') that will be used in order to store 
 ```
 
 Much better, isn't it? 
+
+## Real working example
+
+See some real examples in the `Email Channel Example`:
+
+* [Console/Command](https://github.com/Chemaclass/JiraStatusNotifier/blob/master/examples/using-email-channel/console). 
+Notice how the output uses the `output/channel-result.twig` template path. 
+And it has `new JiraTicketsFactory(['customfield_10005' => 'StoryPoints'])` defined.
+
+* [Template](https://github.com/Chemaclass/JiraStatusNotifier/blob/master/examples/templates/email-template.twig). Notice how the template uses `<b>Story Points</b>: {{ ticket.customFields['StoryPoints'] }}`
